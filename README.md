@@ -1,6 +1,6 @@
-# Hospital CRUD API - FastAPI with PostgreSQL
+# Doctors Management API - FastAPI with PostgreSQL
 
-A comprehensive CRUD (Create, Read, Update, Delete) API for managing hospital data using FastAPI and PostgreSQL without using any ORM.
+A simple CRUD (Create, Read, Update, Delete) API for managing doctor information using FastAPI and PostgreSQL without using any ORM.
 
 ## Project Structure
 
@@ -15,20 +15,14 @@ fastapi_hospital_crud/
 ├── .env.example           # Example environment variables
 └── routes/
     ├── __init__.py
-    ├── patients.py         # Patient endpoints (CRUD)
-    ├── doctors.py          # Doctor endpoints (CRUD)
-    ├── appointments.py     # Appointment endpoints (CRUD)
-    ├── departments.py      # Department endpoints (CRUD)
-    └── medical_records.py  # Medical records endpoints (CRUD)
+    └── doctors.py         # Doctor endpoints (CRUD)
 ```
 
 ## Features
 
-- **Patients Management**: Create, read, update, and delete patient records
-- **Doctors Management**: Manage doctor profiles with specializations
-- **Appointments**: Schedule and manage patient appointments with doctors
-- **Departments**: Organize doctors into hospital departments
-- **Medical Records**: Maintain detailed medical records for patients
+- **Doctors Management**: Create, read, update, and delete doctor records
+- **Filter by Specialization**: Search doctors by their specialization
+- **Filter by Status**: Get doctors by availability status
 - **No ORM**: Pure SQL queries for complete control
 - **CORS Support**: Enable cross-origin requests
 - **Interactive API Documentation**: Built-in Swagger UI and ReDoc
@@ -44,10 +38,9 @@ fastapi_hospital_crud/
 ### Step 1: Install PostgreSQL
 
 **Windows:**
-- Download PostgreSQL from https://www.postgresql.org/download/windows/
+- Download from https://www.postgresql.org/download/windows/
 - Run the installer and follow the setup wizard
-- Remember the password you set for the `postgres` user
-- PostgreSQL will be installed and running by default
+- Note the password set for the `postgres` user
 
 **Linux (Ubuntu/Debian):**
 ```bash
@@ -64,11 +57,6 @@ brew services start postgresql
 ### Step 2: Clone/Download the Project
 
 ```bash
-# Clone the repository (if using Git)
-git clone <repository-url>
-cd fastapi_hospital_crud
-
-# Or simply navigate to the project directory
 cd c:\Users\91953\Desktop\fastapi_hospital_crud
 ```
 
@@ -86,7 +74,7 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-### Step 4: Install Required Dependencies
+### Step 4: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -94,7 +82,7 @@ pip install -r requirements.txt
 
 ### Step 5: Configure Database Connection
 
-1. Copy the `.env.example` file to `.env`:
+1. Copy `.env.example` to `.env`:
 ```bash
 # On Windows:
 copy .env.example .env
@@ -103,7 +91,7 @@ copy .env.example .env
 cp .env.example .env
 ```
 
-2. Edit the `.env` file with your PostgreSQL credentials:
+2. Edit `.env` with your PostgreSQL credentials:
 ```env
 DATABASE_HOST=localhost
 DATABASE_PORT=5432
@@ -130,36 +118,25 @@ sudo -u postgres psql
 CREATE DATABASE hospital_db;
 ```
 
-#### Connect to Database:
-```sql
-\c hospital_db
-```
-
 #### Load the Schema:
 
-**Method 1: Using psql (Recommended)**
-
-On Windows:
+**On Windows:**
 ```bash
 psql -U postgres -d hospital_db -f schema.sql
 ```
 
-On Linux/macOS:
+**On Linux/macOS:**
 ```bash
 sudo -u postgres psql -d hospital_db -f schema.sql
 ```
 
-**Method 2: Copy-Paste SQL**
-
-Open the `schema.sql` file, copy all the SQL code, and paste it into the PostgreSQL terminal
-
 #### Verify Installation:
 ```sql
-\dt  # List all tables
-SELECT * FROM patients;
+\c hospital_db
+SELECT * FROM doctors;
 ```
 
-You should see the sample data loaded.
+You should see 5 sample doctors loaded.
 
 ### Step 7: Run the Application
 
@@ -174,9 +151,6 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 You should see:
 ```
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-INFO:     Started server process [xxxx]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
 ```
 
 ## API Documentation
@@ -189,16 +163,6 @@ Once the server is running, access the API documentation:
 
 ## API Endpoints
 
-### Patients
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/patients` | Create a new patient |
-| GET | `/api/patients` | Get all patients |
-| GET | `/api/patients/{patient_id}` | Get patient by ID |
-| PUT | `/api/patients/{patient_id}` | Update patient |
-| DELETE | `/api/patients/{patient_id}` | Delete patient |
-
 ### Doctors
 
 | Method | Endpoint | Description |
@@ -207,122 +171,104 @@ Once the server is running, access the API documentation:
 | GET | `/api/doctors` | Get all doctors |
 | GET | `/api/doctors/{doctor_id}` | Get doctor by ID |
 | GET | `/api/doctors/specialization/{specialization}` | Get doctors by specialization |
+| GET | `/api/doctors/status/{status}` | Get doctors by availability status |
 | PUT | `/api/doctors/{doctor_id}` | Update doctor |
 | DELETE | `/api/doctors/{doctor_id}` | Delete doctor |
 
-### Appointments
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/appointments` | Create a new appointment |
-| GET | `/api/appointments` | Get all appointments |
-| GET | `/api/appointments/{appointment_id}` | Get appointment by ID |
-| GET | `/api/appointments/patient/{patient_id}` | Get appointments by patient |
-| GET | `/api/appointments/doctor/{doctor_id}` | Get appointments by doctor |
-| PUT | `/api/appointments/{appointment_id}` | Update appointment |
-| DELETE | `/api/appointments/{appointment_id}` | Delete appointment |
-
-### Departments
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/departments` | Create a new department |
-| GET | `/api/departments` | Get all departments |
-| GET | `/api/departments/{department_id}` | Get department by ID |
-| PUT | `/api/departments/{department_id}` | Update department |
-| DELETE | `/api/departments/{department_id}` | Delete department |
-
-### Medical Records
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/medical_records` | Create a new medical record |
-| GET | `/api/medical_records` | Get all medical records |
-| GET | `/api/medical_records/{record_id}` | Get record by ID |
-| GET | `/api/medical_records/patient/{patient_id}` | Get records by patient |
-| GET | `/api/medical_records/doctor/{doctor_id}` | Get records by doctor |
-| PUT | `/api/medical_records/{record_id}` | Update medical record |
-| DELETE | `/api/medical_records/{record_id}` | Delete medical record |
-
 ## Example API Requests
 
-### Create a Patient
+### Create a Doctor
 ```bash
-curl -X POST "http://localhost:8000/api/patients" \
+curl -X POST "http://localhost:8000/api/doctors" \
   -H "Content-Type: application/json" \
   -d '{
-    "first_name": "Alex",
-    "last_name": "Kumar",
-    "email": "alex.kumar@email.com",
+    "first_name": "Dr. Michael",
+    "last_name": "Lee",
+    "email": "michael.lee@hospital.com",
     "phone": "9876543220",
-    "date_of_birth": "1988-03-14",
-    "gender": "Male",
-    "address": "321 Elm St",
-    "city": "Boston",
-    "state": "MA",
-    "postal_code": "02101"
+    "specialization": "Neurology",
+    "license_number": "LIC006",
+    "experience_years": 15,
+    "availability_status": "available"
   }'
 ```
 
-### Get All Patients
+### Get All Doctors
 ```bash
-curl -X GET "http://localhost:8000/api/patients"
+curl -X GET "http://localhost:8000/api/doctors"
 ```
 
-### Update a Patient
+### Get Doctor by ID
 ```bash
-curl -X PUT "http://localhost:8000/api/patients/1" \
+curl -X GET "http://localhost:8000/api/doctors/1"
+```
+
+### Get Doctors by Specialization
+```bash
+curl -X GET "http://localhost:8000/api/doctors/specialization/Cardiology"
+```
+
+### Get Available Doctors
+```bash
+curl -X GET "http://localhost:8000/api/doctors/status/available"
+```
+
+### Update a Doctor
+```bash
+curl -X PUT "http://localhost:8000/api/doctors/1" \
   -H "Content-Type: application/json" \
   -d '{
-    "phone": "9876543225"
+    "phone": "9999999999",
+    "experience_years": 11
   }'
 ```
 
-### Create an Appointment
+### Delete a Doctor
 ```bash
-curl -X POST "http://localhost:8000/api/appointments" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "patient_id": 1,
-    "doctor_id": 1,
-    "appointment_date": "2026-02-15",
-    "appointment_time": "10:30:00",
-    "notes": "Regular checkup"
-  }'
-```
-
-### Create a Medical Record
-```bash
-curl -X POST "http://localhost:8000/api/medical_records" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "patient_id": 1,
-    "doctor_id": 1,
-    "diagnosis": "High blood pressure",
-    "treatment": "Prescribed medication",
-    "medications": "Lisinopril 10mg",
-    "notes": "Follow-up after 2 weeks"
-  }'
+curl -X DELETE "http://localhost:8000/api/doctors/1"
 ```
 
 ## Database Schema
 
-### Tables
+### Doctors Table
 
-1. **patients**: Stores patient information
-   - id, first_name, last_name, email, phone, date_of_birth, gender, address, city, state, postal_code, created_at, updated_at
+```sql
+CREATE TABLE doctors (
+    id SERIAL PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(15),
+    specialization VARCHAR(100) NOT NULL,
+    license_number VARCHAR(50) UNIQUE NOT NULL,
+    experience_years INTEGER,
+    availability_status VARCHAR(20) DEFAULT 'available',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
 
-2. **doctors**: Stores doctor information
-   - id, first_name, last_name, email, phone, specialization, license_number, available_from, available_to, created_at, updated_at
+**Columns:**
+- `id`: Unique identifier
+- `first_name`: Doctor's first name
+- `last_name`: Doctor's last name
+- `email`: Unique email address
+- `phone`: Contact phone number
+- `specialization`: Medical specialization (e.g., Cardiology)
+- `license_number`: Unique medical license number
+- `experience_years`: Years of experience
+- `availability_status`: Current availability (available/unavailable)
+- `created_at`: Record creation timestamp
+- `updated_at`: Last update timestamp
 
-3. **appointments**: Stores appointment bookings
-   - id, patient_id, doctor_id, appointment_date, appointment_time, status, notes, created_at, updated_at
+## Sample Data
 
-4. **departments**: Stores hospital departments
-   - id, name, description, phone, created_at, updated_at
-
-5. **medical_records**: Stores medical records
-   - id, patient_id, doctor_id, appointment_id, diagnosis, treatment, medications, notes, created_at, updated_at
+5 sample doctors are automatically inserted:
+1. Dr. Sarah Williams - Cardiology (LIC001)
+2. Dr. Robert Brown - Orthopedics (LIC002)
+3. Dr. Emily Davis - Pediatrics (LIC003)
+4. Dr. James Miller - Neurology (LIC004)
+5. Dr. Lisa Anderson - Dermatology (LIC005)
 
 ## Troubleshooting
 
@@ -333,7 +279,6 @@ curl -X POST "http://localhost:8000/api/medical_records" \
 
 ### "database hospital_db does not exist"
 - Run the database creation command again
-- Check the CREATE DATABASE statement in SQL file
 
 ### ModuleNotFoundError: No module named 'psycopg2'
 - Ensure virtual environment is activated
@@ -348,7 +293,7 @@ curl -X POST "http://localhost:8000/api/medical_records" \
 ```bash
 git init
 git add .
-git commit -m "Initial commit: Hospital CRUD API"
+git commit -m "Initial commit: Doctors Management CRUD API"
 ```
 
 2. **Create .gitignore** (if not exists):
@@ -356,7 +301,6 @@ git commit -m "Initial commit: Hospital CRUD API"
 echo "venv/" > .gitignore
 echo ".env" >> .gitignore
 echo "__pycache__/" >> .gitignore
-echo ".DS_Store" >> .gitignore
 echo "*.pyc" >> .gitignore
 ```
 
@@ -369,14 +313,14 @@ git push -u origin main
 
 ## Team Collaboration
 
-### Setting up for team members:
+### For team members:
 
 1. Clone the repository
 2. Create virtual environment: `python -m venv venv`
 3. Activate virtual environment
 4. Install dependencies: `pip install -r requirements.txt`
 5. Copy .env.example to .env and configure
-6. Setup PostgreSQL database (follow steps 1 & 6 above)
+6. Setup PostgreSQL database (follow steps 1, 6 above)
 7. Run the application: `python main.py`
 
 ## Technologies Used

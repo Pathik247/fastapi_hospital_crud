@@ -10,7 +10,7 @@ async def create_doctor(doctor: DoctorCreate):
     """Create a new doctor"""
     try:
         query = """
-        INSERT INTO doctors (first_name, last_name, email, phone, specialization, license_number, available_from, available_to)
+        INSERT INTO doctors (first_name, last_name, email, phone, specialization, license_number, experience_years, availability_status)
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING id
         """
@@ -21,8 +21,8 @@ async def create_doctor(doctor: DoctorCreate):
             doctor.phone,
             doctor.specialization,
             doctor.license_number,
-            doctor.available_from,
-            doctor.available_to
+            doctor.experience_years,
+            doctor.availability_status
         ))
         return {"id": doctor_id, "message": "Doctor created successfully"}
     except Exception as error:
@@ -61,6 +61,17 @@ async def get_doctors_by_specialization(specialization: str):
     try:
         query = "SELECT * FROM doctors WHERE specialization ILIKE %s ORDER BY id DESC"
         doctors = execute_query(query, (f"%{specialization}%",), fetch_all=True)
+        return doctors if doctors else []
+    except Exception as error:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(error))
+
+# READ - Get available doctors
+@router.get("/status/{status_filter}", response_model=list)
+async def get_available_doctors(status_filter: str):
+    """Get doctors by availability status"""
+    try:
+        query = "SELECT * FROM doctors WHERE availability_status = %s ORDER BY id DESC"
+        doctors = execute_query(query, (status_filter,), fetch_all=True)
         return doctors if doctors else []
     except Exception as error:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(error))

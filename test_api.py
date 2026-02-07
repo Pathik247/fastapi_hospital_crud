@@ -1,11 +1,10 @@
 """
-Test script for Hospital CRUD API
+Test script for Doctors Management API
 Run this after starting the FastAPI server to test all endpoints
 """
 
 import requests
 import json
-from datetime import date, time, timedelta
 
 BASE_URL = "http://localhost:8000"
 
@@ -27,55 +26,6 @@ def test_health():
         print(f"Error: {e}")
         return False
 
-def test_patients():
-    """Test patient endpoints"""
-    print_section("Testing Patients Endpoints")
-    
-    # CREATE patient
-    print("1. Creating a new patient...")
-    patient_data = {
-        "first_name": "Rajesh",
-        "last_name": "Singh",
-        "email": "rajesh.singh@email.com",
-        "phone": "9876543230",
-        "date_of_birth": "1995-07-22",
-        "gender": "Male",
-        "address": "789 Maple St",
-        "city": "Denver",
-        "state": "CO",
-        "postal_code": "80201"
-    }
-    response = requests.post(f"{BASE_URL}/api/patients", json=patient_data)
-    print(f"Status: {response.status_code}")
-    result = response.json()
-    print(f"Response: {json.dumps(result, indent=2)}")
-    patient_id = result.get("id", 4)
-    
-    # READ all patients
-    print("\n2. Getting all patients...")
-    response = requests.get(f"{BASE_URL}/api/patients")
-    print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} patients")
-    
-    # READ specific patient
-    print(f"\n3. Getting patient with ID {patient_id}...")
-    response = requests.get(f"{BASE_URL}/api/patients/{patient_id}")
-    print(f"Status: {response.status_code}")
-    if response.status_code == 200:
-        print(f"Response: {json.dumps(response.json(), indent=2, default=str)}")
-    
-    # UPDATE patient
-    print(f"\n4. Updating patient with ID {patient_id}...")
-    update_data = {
-        "phone": "9999999999",
-        "city": "Austin"
-    }
-    response = requests.put(f"{BASE_URL}/api/patients/{patient_id}", json=update_data)
-    print(f"Status: {response.status_code}")
-    print(f"Response: {json.dumps(response.json(), indent=2)}")
-    
-    return patient_id
-
 def test_doctors():
     """Test doctor endpoints"""
     print_section("Testing Doctors Endpoints")
@@ -83,24 +33,28 @@ def test_doctors():
     # CREATE doctor
     print("1. Creating a new doctor...")
     doctor_data = {
-        "first_name": "Dr. Michael",
-        "last_name": "Lee",
-        "email": "michael.lee@hospital.com",
-        "phone": "9876543240",
-        "specialization": "Neurology",
-        "license_number": "LIC004"
+        "first_name": "Dr. New",
+        "last_name": "Doctor",
+        "email": "new.doctor@hospital.com",
+        "phone": "9876543251",
+        "specialization": "General Medicine",
+        "license_number": "LIC010",
+        "experience_years": 5,
+        "availability_status": "available"
     }
     response = requests.post(f"{BASE_URL}/api/doctors", json=doctor_data)
     print(f"Status: {response.status_code}")
     result = response.json()
     print(f"Response: {json.dumps(result, indent=2)}")
-    doctor_id = result.get("id", 4)
+    doctor_id = result.get("id", 6)
     
     # READ all doctors
     print("\n2. Getting all doctors...")
     response = requests.get(f"{BASE_URL}/api/doctors")
     print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} doctors")
+    doctors = response.json()
+    print(f"Count: {len(doctors)} doctors")
+    print(f"Doctors: {json.dumps(doctors, indent=2, default=str)}")
     
     # READ specific doctor
     print(f"\n3. Getting doctor with ID {doctor_id}...")
@@ -113,175 +67,45 @@ def test_doctors():
     print("\n4. Getting doctors by specialization (Cardiology)...")
     response = requests.get(f"{BASE_URL}/api/doctors/specialization/Cardiology")
     print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} doctors with Cardiology specialization")
+    cardiologists = response.json()
+    print(f"Count: {len(cardiologists)} doctors with Cardiology specialization")
+    
+    # READ doctors by status
+    print("\n5. Getting available doctors...")
+    response = requests.get(f"{BASE_URL}/api/doctors/status/available")
+    print(f"Status: {response.status_code}")
+    available = response.json()
+    print(f"Count: {len(available)} available doctors")
     
     # UPDATE doctor
-    print(f"\n5. Updating doctor with ID {doctor_id}...")
+    print(f"\n6. Updating doctor with ID {doctor_id}...")
     update_data = {
-        "specialization": "General Medicine"
+        "phone": "9999999999",
+        "experience_years": 6
     }
     response = requests.put(f"{BASE_URL}/api/doctors/{doctor_id}", json=update_data)
     print(f"Status: {response.status_code}")
     print(f"Response: {json.dumps(response.json(), indent=2)}")
     
-    return doctor_id
-
-def test_appointments(patient_id, doctor_id):
-    """Test appointment endpoints"""
-    print_section("Testing Appointments Endpoints")
-    
-    # CREATE appointment
-    print("1. Creating a new appointment...")
-    appointment_data = {
-        "patient_id": patient_id,
-        "doctor_id": doctor_id,
-        "appointment_date": (date.today() + timedelta(days=5)).isoformat(),
-        "appointment_time": "14:30:00",
-        "notes": "Regular checkup and medication review"
-    }
-    response = requests.post(f"{BASE_URL}/api/appointments", json=appointment_data)
-    print(f"Status: {response.status_code}")
-    result = response.json()
-    print(f"Response: {json.dumps(result, indent=2)}")
-    appointment_id = result.get("id", 1)
-    
-    # READ all appointments
-    print("\n2. Getting all appointments...")
-    response = requests.get(f"{BASE_URL}/api/appointments")
-    print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} appointments")
-    
-    # READ specific appointment
-    print(f"\n3. Getting appointment with ID {appointment_id}...")
-    response = requests.get(f"{BASE_URL}/api/appointments/{appointment_id}")
-    print(f"Status: {response.status_code}")
-    if response.status_code == 200:
-        print(f"Response: {json.dumps(response.json(), indent=2, default=str)}")
-    
-    # READ appointments by patient
-    print(f"\n4. Getting appointments for patient {patient_id}...")
-    response = requests.get(f"{BASE_URL}/api/appointments/patient/{patient_id}")
-    print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} appointments")
-    
-    # READ appointments by doctor
-    print(f"\n5. Getting appointments for doctor {doctor_id}...")
-    response = requests.get(f"{BASE_URL}/api/appointments/doctor/{doctor_id}")
-    print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} appointments")
-    
-    # UPDATE appointment
-    print(f"\n6. Updating appointment with ID {appointment_id}...")
-    update_data = {
-        "status": "completed",
-        "notes": "Patient examined, all vitals normal"
-    }
-    response = requests.put(f"{BASE_URL}/api/appointments/{appointment_id}", json=update_data)
+    # DELETE doctor
+    print(f"\n7. Deleting doctor with ID {doctor_id}...")
+    response = requests.delete(f"{BASE_URL}/api/doctors/{doctor_id}")
     print(f"Status: {response.status_code}")
     print(f"Response: {json.dumps(response.json(), indent=2)}")
     
-    return appointment_id
-
-def test_departments():
-    """Test department endpoints"""
-    print_section("Testing Departments Endpoints")
-    
-    # CREATE department
-    print("1. Creating a new department...")
-    dept_data = {
-        "name": "Neurology",
-        "description": "Treatment of nervous system disorders",
-        "phone": "9876543250"
-    }
-    response = requests.post(f"{BASE_URL}/api/departments", json=dept_data)
+    # Verify deletion
+    print(f"\n8. Verifying deletion (trying to get deleted doctor)...")
+    response = requests.get(f"{BASE_URL}/api/doctors/{doctor_id}")
     print(f"Status: {response.status_code}")
-    result = response.json()
-    print(f"Response: {json.dumps(result, indent=2)}")
-    dept_id = result.get("id", 4)
-    
-    # READ all departments
-    print("\n2. Getting all departments...")
-    response = requests.get(f"{BASE_URL}/api/departments")
-    print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} departments")
-    
-    # READ specific department
-    print(f"\n3. Getting department with ID {dept_id}...")
-    response = requests.get(f"{BASE_URL}/api/departments/{dept_id}")
-    print(f"Status: {response.status_code}")
-    if response.status_code == 200:
+    if response.status_code == 404:
+        print("✅ Doctor successfully deleted!")
+    else:
         print(f"Response: {json.dumps(response.json(), indent=2, default=str)}")
-    
-    # UPDATE department
-    print(f"\n4. Updating department with ID {dept_id}...")
-    update_data = {
-        "phone": "9999888888"
-    }
-    response = requests.put(f"{BASE_URL}/api/departments/{dept_id}", json=update_data)
-    print(f"Status: {response.status_code}")
-    print(f"Response: {json.dumps(response.json(), indent=2)}")
-    
-    return dept_id
-
-def test_medical_records(patient_id, doctor_id, appointment_id):
-    """Test medical records endpoints"""
-    print_section("Testing Medical Records Endpoints")
-    
-    # CREATE medical record
-    print("1. Creating a new medical record...")
-    record_data = {
-        "patient_id": patient_id,
-        "doctor_id": doctor_id,
-        "appointment_id": appointment_id,
-        "diagnosis": "Hypertension (High Blood Pressure)",
-        "treatment": "Lifestyle modification and medication",
-        "medications": "Amlodipine 5mg daily, Metoprolol 50mg twice daily",
-        "notes": "Patient advised to reduce salt intake and exercise regularly"
-    }
-    response = requests.post(f"{BASE_URL}/api/medical_records", json=record_data)
-    print(f"Status: {response.status_code}")
-    result = response.json()
-    print(f"Response: {json.dumps(result, indent=2)}")
-    record_id = result.get("id", 1)
-    
-    # READ all medical records
-    print("\n2. Getting all medical records...")
-    response = requests.get(f"{BASE_URL}/api/medical_records")
-    print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} medical records")
-    
-    # READ specific medical record
-    print(f"\n3. Getting medical record with ID {record_id}...")
-    response = requests.get(f"{BASE_URL}/api/medical_records/{record_id}")
-    print(f"Status: {response.status_code}")
-    if response.status_code == 200:
-        print(f"Response: {json.dumps(response.json(), indent=2, default=str)}")
-    
-    # READ medical records by patient
-    print(f"\n4. Getting medical records for patient {patient_id}...")
-    response = requests.get(f"{BASE_URL}/api/medical_records/patient/{patient_id}")
-    print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} medical records")
-    
-    # READ medical records by doctor
-    print(f"\n5. Getting medical records created by doctor {doctor_id}...")
-    response = requests.get(f"{BASE_URL}/api/medical_records/doctor/{doctor_id}")
-    print(f"Status: {response.status_code}")
-    print(f"Count: {len(response.json())} medical records")
-    
-    # UPDATE medical record
-    print(f"\n6. Updating medical record with ID {record_id}...")
-    update_data = {
-        "medications": "Amlodipine 10mg daily, Metoprolol 100mg twice daily"
-    }
-    response = requests.put(f"{BASE_URL}/api/medical_records/{record_id}", json=update_data)
-    print(f"Status: {response.status_code}")
-    print(f"Response: {json.dumps(response.json(), indent=2)}")
 
 def main():
     """Run all tests"""
     print("\n" + "="*60)
-    print("  HOSPITAL CRUD API - TEST SUITE")
+    print("  DOCTORS MANAGEMENT API - TEST SUITE")
     print("="*60)
     
     # Check if server is running
@@ -293,11 +117,7 @@ def main():
     print("✅ Server is running!")
     
     # Run tests
-    patient_id = test_patients()
-    doctor_id = test_doctors()
-    appointment_id = test_appointments(patient_id, doctor_id)
-    test_departments()
-    test_medical_records(patient_id, doctor_id, appointment_id)
+    test_doctors()
     
     # Print summary
     print_section("Test Summary")
