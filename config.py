@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-
+#or nhi to kya
 class Settings:
     DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/hospital_db")
     DATABASE_HOST = os.getenv("DATABASE_HOST", "localhost")
