@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config import settings
-from routes import patients, doctors, appointments, departments, medical_records
+from routes import doctors
 
 # Create FastAPI app
 app = FastAPI(
@@ -20,17 +20,13 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(patients.router)
 app.include_router(doctors.router)
-app.include_router(appointments.router)
-app.include_router(departments.router)
-app.include_router(medical_records.router)
 
 @app.get("/")
 async def root():
     """Root endpoint"""
     return {
-        "message": "Hospital CRUD API",
+        "message": "Doctors Management API",
         "version": settings.API_VERSION,
         "docs": "/docs"
     }

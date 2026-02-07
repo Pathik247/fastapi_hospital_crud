@@ -11,8 +11,8 @@ class Settings:
     DATABASE_USER = os.getenv("DATABASE_USER", "postgres")
     DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD", "postgres")
     
-    API_TITLE = "Hospital CRUD API"
+    API_TITLE = "Doctors Management API"
     API_VERSION = "1.0.0"
-    API_DESCRIPTION = "A FastAPI application for managing hospital data"
+    API_DESCRIPTION = "A FastAPI application for managing doctors information"
 
 settings = Settings()
